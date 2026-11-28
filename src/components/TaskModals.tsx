@@ -39,6 +39,17 @@ export const MathGateModal: React.FC<MathGateModalProps> = ({
   const [feedback, setFeedback] = useState<{ok: boolean; text: string} | null>(null);
   const [spellingDone, setSpellingDone] = useState(false);
 
+  // Randomly shuffle multiple-choice math options for each level/question
+  const shuffledMathOptions = useMemo(() => {
+    if (question.inputMode !== 'choice' || !question.options) return [];
+    const arr = [...question.options];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }, [question.id, question.inputMode, question.options]);
+
   // Flatten all blanks for multi-word y/ý/i/í doplňovačka
   const flatBlanks = useMemo(() => {
     if (!spelling) return [];
@@ -168,7 +179,7 @@ export const MathGateModal: React.FC<MathGateModalProps> = ({
           </div>
           <div className="flex items-center gap-1.5 text-sm font-bold text-rose-700 tabular-nums">
             <Heart className="h-4 w-4 fill-rose-600 text-rose-600" />
-            <span>{lives}/3</span>
+            <span>{lives}/5</span>
           </div>
         </div>
 
@@ -230,9 +241,9 @@ export const MathGateModal: React.FC<MathGateModalProps> = ({
               )}
             </div>
 
-            {question.inputMode === 'choice' && question.options ? (
+            {question.inputMode === 'choice' && shuffledMathOptions.length > 0 ? (
               <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {question.options.map((opt) => (
+                {shuffledMathOptions.map((opt) => (
                   <button
                     key={opt}
                     type="button"
@@ -400,6 +411,20 @@ export const ReadingPortalModal: React.FC<ReadingPortalModalProps> = ({
 
   const currentQuestion = reading.questions[qIndex];
 
+  // Randomly shuffle reading choice options per level/question so correct answers aren't always A
+  const shuffledReadingOptions = useMemo(() => {
+    if (currentQuestion.mode !== 'choice' || !currentQuestion.options) return [];
+    const items = currentQuestion.options.map((text, origIdx) => ({
+      text,
+      isCorrect: origIdx === currentQuestion.correctIndex,
+    }));
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }, [currentQuestion]);
+
   // Build deterministic letter tiles (plus 2 extra decoy vowels y/i so child thinks!)
   const letterTiles = useMemo(() => {
     if (currentQuestion.mode !== 'text_input') return [];
@@ -450,9 +475,9 @@ export const ReadingPortalModal: React.FC<ReadingPortalModalProps> = ({
     }
   };
 
-  const handleSelectAnswer = (idx: number) => {
+  const handleSelectAnswer = (isCorrect: boolean) => {
     if (feedback?.ok) return;
-    if (idx === currentQuestion.correctIndex) {
+    if (isCorrect) {
       advanceOrFinish('Správna odpoveď! Poďme na ďalšiu otázku z príbehu.');
     } else {
       setFeedback({
@@ -497,7 +522,7 @@ export const ReadingPortalModal: React.FC<ReadingPortalModalProps> = ({
           </div>
           <div className="flex items-center gap-1.5 text-sm font-bold text-rose-700 tabular-nums">
             <Heart className="h-4 w-4 fill-rose-600 text-rose-600" />
-            <span>{lives}/3</span>
+            <span>{lives}/5</span>
           </div>
         </div>
 
@@ -529,19 +554,19 @@ export const ReadingPortalModal: React.FC<ReadingPortalModalProps> = ({
             {currentQuestion.question}
           </p>
 
-          {currentQuestion.mode === 'choice' && currentQuestion.options ? (
+          {currentQuestion.mode === 'choice' && shuffledReadingOptions.length > 0 ? (
             <div className="mt-3 space-y-2.5">
-              {currentQuestion.options.map((opt, idx) => (
+              {shuffledReadingOptions.map((opt, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => handleSelectAnswer(idx)}
+                  onClick={() => handleSelectAnswer(opt.isCorrect)}
                   className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl border-2 border-emerald-900/15 bg-white px-4 py-3 text-left text-sm font-semibold text-emerald-950 transition hover:border-amber-500 hover:bg-amber-50 active:scale-[0.99] sm:text-base"
                 >
                   <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-100 font-display text-xs font-bold text-emerald-900">
                     {String.fromCharCode(65 + idx)}
                   </span>
-                  <span>{opt}</span>
+                  <span>{opt.text}</span>
                 </button>
               ))}
             </div>

@@ -14,7 +14,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import {AnimatedCompanion, CompanionAvatarSvg} from './components/AnimatedCompanion';
+import {AnimatedCompanion, AnimatedResetPointerSvg, CompanionAvatarSvg} from './components/AnimatedCompanion';
 import {GameCanvas} from './components/GameCanvas';
 import {OfflineIndicator, PWAInstallButton} from './components/PWAComponents';
 import {GameOverModal, HerbariumModal, RoundSummaryModal} from './components/RewardModals';
@@ -87,7 +87,7 @@ export default function App() {
   const [activeLevelId, setActiveLevelId] = useState<number>(1);
   const [runKey, setRunKey] = useState<number>(1);
 
-  const [lives, setLives] = useState<number>(3);
+  const [lives, setLives] = useState<number>(5);
   const [score, setScore] = useState<number>(0);
   const [levelMistakes, setLevelMistakes] = useState<number>(0);
   const [mathGateSolved, setMathGateSolved] = useState<boolean>(false);
@@ -95,6 +95,46 @@ export default function App() {
   const [showHerbarium, setShowHerbarium] = useState<boolean>(false);
   const [unlockedStageBanner, setUnlockedStageBanner] = useState<'silnejsia' | 'majster' | null>(null);
   const [muted, setMuted] = useState<boolean>(false);
+  const [confirmResetProgress, setConfirmResetProgress] = useState<boolean>(false);
+
+  const handleForceRefreshApp = useCallback(async () => {
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.map((reg) => reg.unregister()));
+      }
+      if ('caches' in window) {
+        const keys = await window.caches.keys();
+        await Promise.all(keys.map((key) => window.caches.delete(key)));
+      }
+    } catch {
+      // Ignore cache API errors in restricted contexts
+    }
+    window.location.reload();
+  }, []);
+
+  const handleResetAllProgress = useCallback((startFromLevelOne = false) => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('bystrik_carovny_les_progress_v1');
+    } catch {
+      // Ignore storage errors
+    }
+    setProgress(DEFAULT_PROGRESS);
+    setSelectedTier('zaklad');
+    setActiveLevelId(1);
+    setConfirmResetProgress(false);
+    if (startFromLevelOne) {
+      setLives(5);
+      setScore(0);
+      setLevelMistakes(0);
+      setMathGateSolved(false);
+      setActiveModal('none');
+      setUnlockedStageBanner(null);
+      setRunKey((k) => k + 1);
+      setScreen('PLAYING');
+    }
+  }, []);
 
   useEffect(() => {
     try {
@@ -150,7 +190,7 @@ export default function App() {
     setActiveLevelId(target.id);
     setSelectedTier(target.tier);
     if (resetLives) {
-      setLives(3);
+      setLives(5);
     }
     setScore(0);
     setLevelMistakes(0);
@@ -360,8 +400,59 @@ export default function App() {
             <AnimatedCompanion
               companion="bubi"
               mood="encourage"
-              message={`Máš 3 životy. Ak prídeš o všetky, checkpoint ťa vráti do úrovne ${bestCheckpoint.level.id}, kde si urobil najmenej chýb!`}
+              message={`Máš 5 životov. Ak prídeš o všetky, checkpoint ťa vráti do úrovne ${bestCheckpoint.level.id}, kde si urobil najmenej chýb!`}
             />
+          </section>
+
+          {/* Animated Pointing-Finger Banner for Resetting Game & Starting from Beginning */}
+          <section className="flex flex-col items-center justify-between gap-4 rounded-3xl border-2 border-amber-500/35 bg-gradient-to-r from-amber-50 via-[#FAF7F0] to-emerald-50 p-4 shadow-sm sm:flex-row sm:px-6 sm:py-4">
+            <div className="flex items-center gap-4">
+              <div className="shrink-0 rounded-2xl border border-amber-500/25 bg-white/90 p-2 shadow-inner">
+                <AnimatedResetPointerSvg className="h-16 w-20 sm:h-20 sm:w-24" />
+              </div>
+              <div>
+                <p className="text-xs font-bold tracking-wide text-amber-800">
+                  CHCEŠ HRAŤ ÚPLNE OD ZAČIATKU?
+                </p>
+                <h2 className="font-display text-lg font-extrabold text-emerald-950 sm:text-xl">
+                  Vynulovať hru a začať od 1. úrovne
+                </h2>
+                <p className="mt-0.5 text-xs leading-snug text-emerald-900 sm:text-sm">
+                  Sleduj prštek! Klikni sem, ak chceš vymazať starý postup a začať celé dobrodružstvo odznova s 5 životmi.
+                </p>
+              </div>
+            </div>
+
+            <div className="w-full shrink-0 sm:w-auto">
+              {!confirmResetProgress ? (
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetProgress(true)}
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-amber-600/30 bg-amber-500 px-5 py-3 font-display text-sm font-extrabold text-emerald-950 shadow-sm transition hover:bg-amber-400 active:scale-[0.98] sm:w-auto sm:text-base whitespace-nowrap"
+                >
+                  <RotateCcw className="h-4 w-4" />
+                  Vynulovať a začať od začiatku
+                </button>
+              ) : (
+                <div className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-3.5 py-2.5">
+                  <span className="text-xs font-bold text-rose-900">Začať od 1. úrovne?</span>
+                  <button
+                    type="button"
+                    onClick={() => handleResetAllProgress(true)}
+                    className="min-h-[40px] rounded-xl bg-rose-700 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-rose-800"
+                  >
+                    Áno, od začiatku
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmResetProgress(false)}
+                    className="min-h-[40px] rounded-xl border border-emerald-900/15 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-900 hover:bg-emerald-50"
+                  >
+                    Zrušiť
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
 
           {/* Level Selection & 3-Stage Tabs */}
@@ -504,6 +595,17 @@ export default function App() {
                 );
               })}
             </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={handleForceRefreshApp}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-white px-3.5 py-2 text-xs font-semibold text-emerald-900 transition hover:bg-emerald-50"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Načítať najnovšiu verziu hry
+              </button>
+            </div>
           </section>
 
           {/* Pedagogical Features Overview */}
@@ -537,10 +639,10 @@ export default function App() {
                 <ShieldAlert className="h-6 w-6" />
               </div>
               <h3 className="mt-3 font-display text-lg font-bold text-emerald-950">
-                3 životy a šikovný checkpoint
+                5 životov a šikovný checkpoint
               </h3>
               <p className="mt-1 text-sm leading-relaxed text-emerald-800">
-                Rýchlosť príšeriek zostáva férová. Pri strate 3 životov ťa checkpoint vráti do úrovne, v ktorej si urobil najmenej chýb.
+                Rýchlosť príšeriek zostáva férová. Pri strate všetkých 5 životov ťa checkpoint vráti do úrovne, v ktorej si urobil najmenej chýb.
               </p>
             </div>
           </section>
@@ -625,7 +727,7 @@ export default function App() {
             <div className="mt-4 flex items-center justify-between rounded-2xl bg-white p-3.5 text-sm font-semibold text-emerald-950">
               <span className="inline-flex items-center gap-1.5">
                 <Heart className="h-4 w-4 fill-rose-600 text-rose-600" />
-                Životy: {lives}/3
+                Životy: {lives}/5
               </span>
               <span className="font-mono tabular-nums">Body: {score}</span>
             </div>

@@ -183,7 +183,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
       <div className="w-full max-w-lg rounded-3xl border border-rose-700/20 bg-[#FAF7F0] p-6 shadow-2xl">
         <div className="text-center">
           <h2 className="font-display text-2xl font-extrabold text-rose-900 sm:text-3xl">
-            Došli ti všetky 3 životy
+            Došlo ti všetkých 5 životov
           </h2>
           <p className="mt-1.5 text-sm text-emerald-900">
             Hra sa skončila, ale nemusíš začínať úplne od začiatku!
@@ -194,7 +194,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
           <AnimatedCompanion
             companion="bylinka"
             mood="encourage"
-            message={`Našiel som tvoj najistejší checkpoint v úrovni, kde si urobil najmenej chýb (${bestCheckpointMistakes}). Poď späť s novými 3 životmi!`}
+            message={`Našla som tvoj najistejší checkpoint v úrovni, kde si urobil najmenej chýb (${bestCheckpointMistakes}). Poď späť s novými 5 životmi!`}
           />
         </div>
 
@@ -207,7 +207,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
             {bestCheckpointLevel.title}
           </p>
           <p className="text-xs font-medium text-emerald-800">
-            Najmenej chýb v tejto úrovni: <span className="font-mono font-bold tabular-nums">{bestCheckpointMistakes}</span> · Obnovia sa ti 3 životy
+            Najmenej chýb v tejto úrovni: <span className="font-mono font-bold tabular-nums">{bestCheckpointMistakes}</span> · Obnoví sa ti všetkých 5 životov
           </p>
         </div>
 

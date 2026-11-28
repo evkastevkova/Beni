@@ -162,22 +162,37 @@ export const CompanionAvatarSvg: React.FC<{companion: CompanionId; mood?: 'happy
 
       {companion === 'bystrik' && (
         <svg viewBox="0 0 100 100" className="h-full w-full drop-shadow-sm" aria-hidden="true">
-          {/* Tunic */}
-          <path d="M33 65 Q50 58 67 65 L73 92 Q50 96 27 92 Z" fill="#15803D" stroke="#052E16" strokeWidth="2.5" />
-          {/* Head */}
-          <circle cx="50" cy="44" r="20" fill="#FDE68A" stroke="#78350F" strokeWidth="2.5" />
-          {/* Hair & Explorer Leaf Hat */}
-          <path d="M26 37 Q50 14 74 37 Z" fill="#166534" stroke="#052E16" strokeWidth="2.5" />
-          <path d="M23 38 Q50 31 77 38" fill="none" stroke="#D97706" strokeWidth="4" strokeLinecap="round" />
-          {/* Acorn badge on hat */}
-          <circle cx="65" cy="28" r="4" fill="#F59E0B" stroke="#78350F" strokeWidth="1.5" />
-          {/* Eyes */}
-          <circle cx="43" cy="45" r="2.8" fill="#1E293B" />
-          <circle cx="57" cy="45" r="2.8" fill="#1E293B" />
-          <circle cx="42" cy="43.8" r="1" fill="#FFFFFF" />
-          <circle cx="56" cy="43.8" r="1" fill="#FFFFFF" />
-          {/* Smile */}
-          <path d="M44 52 Q50 58 56 52" fill="none" stroke="#78350F" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Explorer backpack straps behind shoulders */}
+          <rect x="24" y="61" width="52" height="24" rx="8" fill="#78350F" stroke="#451A03" strokeWidth="2.2" />
+          {/* Blocky Roblox-style Ranger Torso */}
+          <rect x="29" y="59" width="42" height="33" rx="7" fill="#15803D" stroke="#052E16" strokeWidth="2.5" />
+          {/* Collar & Ranger Shirt */}
+          <polygon points="41,59 59,59 50,70" fill="#FEF3C7" stroke="#052E16" strokeWidth="1.8" />
+          {/* Leather Belt & Gold Buckle */}
+          <rect x="29" y="80" width="42" height="6" fill="#78350F" />
+          <rect x="44" y="79" width="12" height="8" rx="2" fill="#FBBF24" stroke="#78350F" strokeWidth="1.6" />
+          {/* Blocky Arms */}
+          <rect x="17" y="60" width="12" height="25" rx="5" fill="#16A34A" stroke="#052E16" strokeWidth="2.2" />
+          <rect x="71" y="60" width="12" height="25" rx="5" fill="#16A34A" stroke="#052E16" strokeWidth="2.2" />
+          <rect x="18" y="80" width="10" height="8" rx="3" fill="#FDE68A" stroke="#78350F" strokeWidth="1.8" />
+          <rect x="72" y="80" width="10" height="8" rx="3" fill="#FDE68A" stroke="#78350F" strokeWidth="1.8" />
+          {/* Blocky Roblox Rounded-Square Head */}
+          <rect x="31" y="25" width="38" height="35" rx="10" fill="#FDE68A" stroke="#78350F" strokeWidth="2.5" />
+          {/* Ranger Hat (Horársky klobúk) */}
+          <path d="M29 29 L35 12 Q50 9 65 12 L71 29 Z" fill="#14532D" stroke="#052E16" strokeWidth="2.4" strokeLinejoin="round" />
+          {/* Hat Brim */}
+          <rect x="19" y="26" width="62" height="7" rx="3.5" fill="#166534" stroke="#052E16" strokeWidth="2.2" />
+          {/* Gold Hat Band & Oak Leaf Emblem (matching app icon) */}
+          <rect x="31" y="22" width="38" height="4" fill="#F59E0B" />
+          <path d="M62 14 C65 16 66 20 62 23 C58 20 59 16 62 14 Z" fill="#4ADE80" stroke="#FEF3C7" strokeWidth="1.2" />
+          {/* Confident Eyes, Brows & Smile */}
+          <path d="M38 38 L45 39.5" stroke="#78350F" strokeWidth="2" strokeLinecap="round" />
+          <path d="M62 38 L55 39.5" stroke="#78350F" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="42" cy="43" r="2.9" fill="#1E293B" />
+          <circle cx="58" cy="43" r="2.9" fill="#1E293B" />
+          <circle cx="41" cy="41.8" r="1" fill="#FFFFFF" />
+          <circle cx="57" cy="41.8" r="1" fill="#FFFFFF" />
+          <path d="M44 51 Q50 56 56 51" fill="none" stroke="#78350F" strokeWidth="2.3" strokeLinecap="round" />
         </svg>
       )}
     </motion.div>
@@ -204,3 +219,71 @@ export const AnimatedCompanion: React.FC<AnimatedCompanionProps> = ({
     </div>
   );
 };
+
+export const AnimatedResetPointerSvg: React.FC<{className?: string}> = ({className = 'h-20 w-24'}) => {
+  return (
+    <svg viewBox="0 0 120 96" className={className} aria-hidden="true">
+      {/* Circular reset target on the right */}
+      <circle cx="88" cy="48" r="24" fill="#FEF3C7" stroke="#D97706" strokeWidth="3" />
+      <motion.circle
+        cx="88"
+        cy="48"
+        r="24"
+        fill="none"
+        stroke="#F59E0B"
+        strokeWidth="3"
+        animate={{scale: [1, 1.28, 1], opacity: [0.85, 0, 0.85]}}
+        transition={{repeat: Infinity, duration: 1.5, ease: 'easeOut'}}
+        style={{transformOrigin: '88px 48px'}}
+      />
+      {/* Circular restart arrow inside target */}
+      <motion.g
+        animate={{rotate: [0, -360]}}
+        transition={{repeat: Infinity, duration: 6, ease: 'linear'}}
+        style={{transformOrigin: '88px 48px'}}
+      >
+        <path
+          d="M88 33 A15 15 0 1 1 74 52"
+          fill="none"
+          stroke="#B45309"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
+        <polygon points="88,28 81,35 90,38" fill="#B45309" />
+      </motion.g>
+      <text
+        x="88"
+        y="53"
+        textAnchor="middle"
+        fill="#78350F"
+        fontSize="14"
+        fontWeight="800"
+        fontFamily="Outfit, sans-serif"
+      >
+        1
+      </text>
+
+      {/* Animated pointing hand / little finger (prštek) pointing right toward the reset target */}
+      <motion.g
+        animate={{x: [0, 9, 0]}}
+        transition={{repeat: Infinity, duration: 1.1, ease: 'easeInOut'}}
+      >
+        {/* Sleeve cuff */}
+        <rect x="6" y="42" width="14" height="22" rx="5" fill="#15803D" stroke="#052E16" strokeWidth="2.2" />
+        {/* Palm & curled fingers */}
+        <path
+          d="M20 41 C26 37 36 37 41 42 L61 42 C64.5 42 67 44.5 67 47.5 C67 50.5 64.5 53 61 53 L43 53 C45 55 45 58 42 60 C44 62 43 65 40 66 C41 68 38 70 33 70 L20 67 Z"
+          fill="#FDE68A"
+          stroke="#78350F"
+          strokeWidth="2.4"
+          strokeLinejoin="round"
+        />
+        {/* Highlight on pointing finger tip */}
+        <circle cx="62" cy="47.5" r="2.2" fill="#FFFBEB" />
+        {/* Fold lines for curled fingers */}
+        <path d="M34 55 L42 55 M33 61 L40 61" stroke="#B45309" strokeWidth="2" strokeLinecap="round" />
+      </motion.g>
+    </svg>
+  );
+};
+
